@@ -1,0 +1,47 @@
+import type { MatrixClient } from "matrix-js-sdk";
+import type { FileRoomMember } from "./types";
+
+export async function inviteUser(
+  client: MatrixClient,
+  roomId: string,
+  userId: string,
+  reason?: string,
+): Promise<void> {
+  await client.invite(roomId, userId, reason ? { reason } : undefined);
+}
+
+export async function kickUser(
+  client: MatrixClient,
+  roomId: string,
+  userId: string,
+): Promise<void> {
+  await client.kick(roomId, userId, "Access revoked");
+}
+
+export async function getFileRoomMembers(
+  client: MatrixClient,
+  roomId: string,
+  excludeUserId: string,
+): Promise<FileRoomMember[]> {
+  const room = client.getRoom(roomId);
+  if (room) {
+    const allMembers = room.getJoinedMembers();
+    return allMembers
+      .filter((m) => m.userId !== excludeUserId)
+      .map((m) => ({
+        userId: m.userId,
+        membership: "join" as const,
+        displayName: m.name,
+      }));
+  }
+
+  // Room not in local store; fetch from server
+  const members = await client.getJoinedRoomMembers(roomId);
+  return Object.entries(members.joined ?? {})
+    .filter(([uid]) => uid !== excludeUserId)
+    .map(([uid, info]) => ({
+      userId: uid,
+      membership: "join" as const,
+      displayName: (info as { display_name?: string })?.display_name,
+    }));
+}
