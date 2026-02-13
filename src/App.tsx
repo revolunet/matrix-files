@@ -23,6 +23,18 @@ export default function App() {
         <Outlet />
       </PageContainer>
       {!isAuthenticated && <LoginModal open />}
+      <footer className="border-t border-border py-4 text-center text-xs text-muted">
+        <a
+          href="https://github.com/revolunet/matrix-files/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:underline"
+        >
+          revolunet/matrix-files
+        </a>
+        {" "}
+        <span className="text-gray-400">({__COMMIT_SHA__})</span>
+      </footer>
     </div>
   );
 }
