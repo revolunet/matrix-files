@@ -1,4 +1,4 @@
-import { type MatrixClient, Direction } from "matrix-js-sdk";
+import { type MatrixClient, Direction, EventType, MsgType } from "matrix-js-sdk";
 import type { FileRoomMember } from "./types";
 
 export async function inviteUser(
@@ -8,8 +8,8 @@ export async function inviteUser(
   message?: string,
 ): Promise<void> {
   if (message) {
-    await client.sendEvent(roomId, "m.room.message", {
-      msgtype: "m.text",
+    await client.sendEvent(roomId, EventType.RoomMessage, {
+      msgtype: MsgType.Text,
       body: message,
     });
   }
