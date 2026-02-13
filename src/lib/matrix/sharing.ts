@@ -1,13 +1,19 @@
-import type { MatrixClient } from "matrix-js-sdk";
+import { type MatrixClient, Direction } from "matrix-js-sdk";
 import type { FileRoomMember } from "./types";
 
 export async function inviteUser(
   client: MatrixClient,
   roomId: string,
   userId: string,
-  reason?: string,
+  message?: string,
 ): Promise<void> {
-  await client.invite(roomId, userId, reason ? { reason } : undefined);
+  if (message) {
+    await client.sendEvent(roomId, "m.room.message", {
+      msgtype: "m.text",
+      body: message,
+    });
+  }
+  await client.invite(roomId, userId);
 }
 
 export async function kickUser(
@@ -44,4 +50,23 @@ export async function getFileRoomMembers(
       membership: "join" as const,
       displayName: (info as { display_name?: string })?.display_name,
     }));
+}
+
+export async function getShareMessage(
+  client: MatrixClient,
+  roomId: string,
+): Promise<string | null> {
+  const messagesResponse = await client.createMessagesRequest(
+    roomId,
+    null,
+    50,
+    Direction.Backward,
+  );
+  const events = messagesResponse.chunk ?? [];
+  const textEvent = events.find(
+    (ev) =>
+      ev.type === "m.room.message" &&
+      ev.content?.msgtype === "m.text",
+  );
+  return (textEvent?.content?.body as string) ?? null;
 }

@@ -2,11 +2,12 @@ import { useState, useEffect } from "react";
 import { useMatrixContext } from "../context/MatrixContext";
 import { resolveShareId } from "../lib/matrix/rooms";
 import { getFileDownloadUrl, triggerDownload } from "../lib/matrix/files";
+import { getShareMessage } from "../lib/matrix/sharing";
 
 export type ShareLinkState =
   | { status: "loading" }
   | { status: "need_auth" }
-  | { status: "downloading"; fileName: string }
+  | { status: "downloading"; fileName: string; shareMessage?: string | null }
   | { status: "access_denied" }
   | { status: "not_found" }
   | { status: "error"; message: string };
@@ -46,7 +47,8 @@ export function useShareLink(shareId: string) {
           return;
         }
 
-        setState({ status: "downloading", fileName: fileInfo.fileName });
+        const shareMessage = await getShareMessage(client, roomId);
+        setState({ status: "downloading", fileName: fileInfo.fileName, shareMessage });
         triggerDownload(fileInfo.url, fileInfo.fileName);
       } catch (err: unknown) {
         const error = err as { errcode?: string; httpStatus?: number; message?: string };

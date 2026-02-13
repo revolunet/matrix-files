@@ -7,7 +7,7 @@ export default function Header() {
   return (
     <header className="border-b border-border bg-white">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-        <a href="/" className="text-lg font-semibold text-gray-900">
+        <a href="/matrix-files" className="text-lg font-semibold text-gray-900">
           matrix-files
         </a>
         {isAuthenticated && (

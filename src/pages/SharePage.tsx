@@ -42,6 +42,11 @@ export default function SharePage() {
         <p className="text-lg text-gray-900">
           Downloading <strong>{state.fileName}</strong>...
         </p>
+        {state.shareMessage && (
+          <p className="mt-3 max-w-md rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700 italic">
+            &ldquo;{state.shareMessage}&rdquo;
+          </p>
+        )}
         <p className="mt-2 text-sm text-muted">
           If the download doesn't start, check your browser settings.
         </p>
